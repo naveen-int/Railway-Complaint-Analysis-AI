@@ -65,9 +65,3 @@ The system aims to:
 - Support appropriate department recommendations.
 - Simplify bulk complaint analysis.
 
-## Project Information
-
-- **Project Type:** College Mini Project
-- **Domain:** Artificial Intelligence & Machine Learning
-- **Focus Areas:** Machine Learning, NLP, Text Classification
-- **Project Status:** Under Development
