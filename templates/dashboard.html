@@ -599,45 +599,9 @@
                     : [];
 
                 /*
-                 * STATISTICS
-                 * These counts include ALL complaints,
-                 * including Resolved and Rejected complaints.
-                 */
-
-                document.getElementById("totalComplaints").textContent =
-                    data.total_complaints ?? complaints.length;
-
-                document.getElementById("criticalCount").textContent =
-                    complaints.filter(c => c.final_priority === "Critical").length;
-
-                document.getElementById("highCount").textContent =
-                    complaints.filter(c => c.final_priority === "High").length;
-
-                document.getElementById("mediumCount").textContent =
-                    complaints.filter(c => c.final_priority === "Medium").length;
-
-                document.getElementById("lowCount").textContent =
-                    complaints.filter(c => c.final_priority === "Low").length;
-
-                document.getElementById("pendingCount").textContent =
-                    complaints.filter(c =>
-                        (c.status || "Pending") === "Pending"
-                    ).length;
-
-                document.getElementById("reviewCount").textContent =
-                    complaints.filter(c =>
-                        c.status === "Under Review"
-                    ).length;
-
-                document.getElementById("resolvedCount").textContent =
-                    complaints.filter(c =>
-                        c.status === "Resolved"
-                    ).length;
-
-                /*
                  * ACTIVE COMPLAINT FILTER
-                 * Only Pending and Under Review appear
-                 * in the Dashboard Recent Complaints table.
+                 * Only Pending and Under Review are active.
+                 * Resolved and Rejected are excluded.
                  */
 
                 const activeComplaints = complaints.filter(complaint => {
@@ -648,6 +612,59 @@
                            status === "Under Review";
 
                 });
+
+                /*
+                 * DASHBOARD STATISTICS
+                 * All active statistics use activeComplaints.
+                 */
+
+                document.getElementById("totalComplaints").textContent =
+                    activeComplaints.length;
+
+                document.getElementById("criticalCount").textContent =
+                    activeComplaints.filter(c =>
+                        c.final_priority === "Critical"
+                    ).length;
+
+                document.getElementById("highCount").textContent =
+                    activeComplaints.filter(c =>
+                        c.final_priority === "High"
+                    ).length;
+
+                document.getElementById("mediumCount").textContent =
+                    activeComplaints.filter(c =>
+                        c.final_priority === "Medium"
+                    ).length;
+
+                document.getElementById("lowCount").textContent =
+                    activeComplaints.filter(c =>
+                        c.final_priority === "Low"
+                    ).length;
+
+                document.getElementById("pendingCount").textContent =
+                    activeComplaints.filter(c =>
+                        (c.status || "Pending") === "Pending"
+                    ).length;
+
+                document.getElementById("reviewCount").textContent =
+                    activeComplaints.filter(c =>
+                        c.status === "Under Review"
+                    ).length;
+
+                /*
+                 * RESOLVED COMPLAINTS
+                 * Displayed separately, not included in active total.
+                 */
+
+                document.getElementById("resolvedCount").textContent =
+                    complaints.filter(c =>
+                        c.status === "Resolved"
+                    ).length;
+
+                /*
+                 * RECENT ACTIVE COMPLAINTS TABLE
+                 * Only Pending and Under Review complaints appear.
+                 */
 
                 tableBody.replaceChildren();
 
