@@ -1,0 +1,1470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI-Based Railway Complaint Classification, Prioritization and Routing System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --dark-blue: #102A43;
+            --teal: #0D9488;
+            --deep-teal: #115E59;
+            --charcoal: #252B36;
+            --background: #F1F5F9;
+            --white: #FFFFFF;
+            --text: #252B36;
+            --muted: #64748B;
+            --border: #CBD5E1;
+            --red: #DC2626;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* HEADER - MATCHING DASHBOARD */
+
+        header {
+            background: var(--dark-blue);
+            color: var(--white);
+            padding: 24px 35px;
+        }
+
+        .header-content {
+            max-width: 1450px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        header h1 {
+            font-size: 23px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #D5E4EF;
+            font-size: 13px;
+        }
+
+        .officer-label {
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.18);
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        /* NAVIGATION - MATCHING DASHBOARD */
+
+        .navigation {
+            background: var(--charcoal);
+            padding: 14px 35px;
+        }
+
+        .nav-inner {
+            max-width: 1450px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .navigation a {
+            text-decoration: none;
+            color: var(--white);
+            padding: 12px 22px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            border: 1px solid var(--deep-teal);
+            border-radius: 10px;
+            background: var(--deep-teal);
+            transition: background 0.3s ease,
+                        border-color 0.3s ease,
+                        transform 0.3s ease;
+        }
+
+        /* ALL THREE NAVIGATION BUTTONS */
+
+        .navigation a.dashboard-link:hover,
+        .navigation a.analyze-link:hover,
+        .navigation a.complaints-link:hover {
+            background: var(--teal);
+            border-color: var(--teal);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        /* LOGOUT */
+
+        .navigation .logout {
+            margin-left: auto;
+            background: var(--red);
+            border-color: var(--red);
+            color: var(--white);
+        }
+
+        .navigation .logout:hover {
+            background: #B91C1C;
+            border-color: #B91C1C;
+            transform: translateY(-2px);
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 30px 35px;
+        }
+
+        .panel {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 11px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 2px 8px rgba(16, 42, 67, 0.07);
+            margin-bottom: 22px;
+        }
+
+        h2 {
+            color: var(--dark-blue);
+            margin-top: 0;
+            font-size: 21px;
+            margin-bottom: 14px;
+        }
+
+        h3 {
+            color: var(--deep-teal);
+        }
+
+        .section-description {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-top: -5px;
+            margin-bottom: 20px;
+        }
+
+        /* INPUTS */
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text);
+            background: #FFFFFF;
+        }
+
+        textarea:focus,
+        input:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+        }
+
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #F8FAFC;
+            margin: 15px 0;
+        }
+
+        /* BUTTONS - WHITE TEXT */
+
+        button,
+        .button-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 22px;
+            background: var(--teal);
+            color: var(--white);
+            border: 1px solid var(--teal);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 0.3s ease,
+                        border-color 0.3s ease,
+                        transform 0.3s ease;
+        }
+
+        button:hover,
+        .button-link:hover {
+            background: var(--deep-teal);
+            border-color: var(--deep-teal);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #94A3B8;
+            border-color: #94A3B8;
+            color: var(--white);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secondary-button {
+            background: var(--dark-blue);
+            border-color: var(--dark-blue);
+            color: var(--white);
+        }
+
+        .secondary-button:hover {
+            background: var(--deep-teal);
+            border-color: var(--deep-teal);
+            color: var(--white);
+        }
+
+        .approve-button {
+            background: var(--teal);
+            border-color: var(--teal);
+            color: var(--white);
+        }
+
+        .approve-button:hover {
+            background: var(--deep-teal);
+            border-color: var(--deep-teal);
+            color: var(--white);
+        }
+
+        .reject-button {
+            background: var(--red);
+            border-color: var(--red);
+            color: var(--white);
+        }
+
+        .reject-button:hover {
+            background: #B91C1C;
+            border-color: #B91C1C;
+            color: var(--white);
+        }
+
+        /* MESSAGES */
+
+        .message {
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .error {
+            color: #B91C1C;
+        }
+
+        .success {
+            color: var(--deep-teal);
+        }
+
+        .notice {
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .notice-success {
+            background: #CCFBF1;
+            border: 1px solid #5EEAD4;
+            color: var(--deep-teal);
+        }
+
+        .notice-error {
+            background: #FEE2E2;
+            border: 1px solid #FCA5A5;
+            color: #991B1B;
+        }
+
+        .notice-warning {
+            background: #DBEAFE;
+            border: 1px solid #93C5FD;
+            color: #1E40AF;
+        }
+
+        /* ALERTS */
+
+        .alert {
+            background: #FEE2E2;
+            border: 1px solid #FCA5A5;
+            color: #991B1B;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .review-alert {
+            background: #DBEAFE;
+            border: 1px solid #93C5FD;
+            color: #1E40AF;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* RESULT GRID */
+
+        .result-grid,
+        .metadata-grid,
+        .review-counts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .result-card,
+        .metadata-card,
+        .count-card {
+            background: #F1F5F9;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--teal);
+            overflow-wrap: anywhere;
+        }
+
+        .result-card h3,
+        .metadata-card h3,
+        .count-card h3 {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0 0 10px;
+        }
+
+        .result-card p,
+        .metadata-card p,
+        .count-card p {
+            margin: 0;
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--dark-blue);
+        }
+
+        .critical {
+            border-left-color: var(--red);
+        }
+
+        .high {
+            border-left-color: var(--dark-blue);
+        }
+
+        .medium {
+            border-left-color: var(--teal);
+        }
+
+        .low {
+            border-left-color: var(--deep-teal);
+        }
+
+        /* DETAILS */
+
+        .detail {
+            margin: 12px 0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .detail strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--dark-blue);
+        }
+
+        /* DUPLICATE COMPLAINTS */
+
+        .duplicate {
+            padding: 14px;
+            background: #DBEAFE;
+            border-left: 4px solid var(--dark-blue);
+            border-radius: 8px;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .duplicate p {
+            line-height: 1.5;
+        }
+
+        /* FILE INFORMATION */
+
+        .file-information {
+            background: #F1F5F9;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .extracted-text {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            max-height: 350px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        /* CANDIDATE CARDS */
+
+        .candidate-card {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 20px;
+            margin-top: 18px;
+            background: var(--white);
+        }
+
+        .candidate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+
+        .candidate-header h3 {
+            margin: 0;
+        }
+
+        .candidate-text {
+            min-height: 110px;
+            margin-top: 10px;
+        }
+
+        .candidate-meta {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 10px 0;
+        }
+
+        /* STATUS LABELS */
+
+        .status-label {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 6px;
+            background: #E2E8F0;
+            color: #334155;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-approved {
+            background: #CCFBF1;
+            color: var(--deep-teal);
+        }
+
+        .status-rejected {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .status-processing {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        /* REVIEW ACTIONS */
+
+        .review-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .review-actions button {
+            margin-top: 10px;
+        }
+
+        .saved-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: var(--teal);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .saved-link:hover {
+            color: var(--deep-teal);
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 700px) {
+
+            header {
+                padding: 19px;
+            }
+
+            .header-content {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            header h1 {
+                font-size: 19px;
+                line-height: 1.4;
+            }
+
+            .navigation {
+                padding: 12px 15px;
+            }
+
+            .nav-inner {
+                gap: 10px;
+            }
+
+            .navigation a {
+                padding: 11px 15px;
+                font-size: 12px;
+            }
+
+            .navigation .logout {
+                margin-left: 0;
+            }
+
+            .container {
+                padding: 22px 15px;
+                margin-top: 0;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .candidate-card {
+                padding: 15px;
+            }
+
+            .review-actions button {
+                width: 100%;
+            }
+
+            .officer-label {
+                margin-top: 2px;
+            }
+        }
+
+        @media (max-width: 380px) {
+
+            .navigation a {
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+
+        <div>
+            <h1>AI-Based Railway Complaint Classification, Prioritization and Routing System</h1>
+            <p>Officer Complaint Analysis Portal</p>
+        </div>
+
+       
+
+    </div>
+</header>
+
+<nav class="navigation">
+    <div class="nav-inner">
+
+        <a href="/dashboard" class="dashboard-link">
+            Dashboard
+        </a>
+
+        <a href="/analyze" class="analyze-link">
+            Upload & Analyze
+        </a>
+
+        <a href="/complaints" class="complaints-link">
+            Complaint Management
+        </a>
+
+        <a href="/logout" class="logout"
+           onclick="return confirm('Are you sure you want to logout?')">
+            Logout
+        </a>
+
+    </div>
+</nav>
+
+<main class="container">
+
+    {% if success %}
+        <div class="notice notice-success">
+            {{ success }}
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="notice notice-error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if segmentation_error %}
+        <div class="notice notice-warning">
+            {{ segmentation_error }}
+        </div>
+    {% endif %}
+
+    {% if not review_only %}
+
+        <!-- TEXT COMPLAINT ANALYSIS -->
+
+        <section class="panel">
+
+            <h2>Enter Passenger Complaint</h2>
+
+            <p class="section-description">
+                Enter a passenger complaint below to classify it, determine
+                its priority, recommend the responsible department and
+                identify possible emergency situations.
+            </p>
+
+            <textarea
+                id="complaintText"
+                placeholder="Enter the railway passenger complaint here..."
+            ></textarea>
+
+            <button id="analyzeButton" onclick="analyzeComplaint()">
+                Analyze Complaint
+            </button>
+
+            <p id="statusMessage" class="message"></p>
+
+        </section>
+
+        <!-- AI ANALYSIS RESULTS -->
+
+        <section id="resultSection" class="hidden">
+
+            <div id="emergencyAlert" class="alert hidden"></div>
+
+            <div id="reviewAlert" class="review-alert hidden"></div>
+
+            <section class="panel">
+
+                <h2>AI Analysis Results</h2>
+
+                <div class="result-grid">
+
+                    <div class="result-card">
+                        <h3>Complaint Category</h3>
+                        <p id="categoryResult"></p>
+                    </div>
+
+                    <div class="result-card" id="priorityCard">
+                        <h3>Final Priority</h3>
+                        <p id="priorityResult"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>ML Predicted Priority</h3>
+                        <p id="predictedPriority"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>Primary Recommended Department</h3>
+                        <p id="departmentResult"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>Additional Recommended Departments</h3>
+                        <p id="additionalDepartments"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>Sentiment</h3>
+                        <p id="sentimentResult"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>Sentiment Confidence</h3>
+                        <p id="confidenceResult"></p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>Original Complaint</h2>
+
+                <p id="originalComplaint" class="detail"></p>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>Complaint Summary</h2>
+
+                <p id="summaryResult" class="detail"></p>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>Extracted Information</h2>
+
+                <p class="detail">
+                    <strong>Train Number</strong>
+                    <span id="trainNumber"></span>
+                </p>
+
+                <p class="detail">
+                    <strong>Coach Number</strong>
+                    <span id="coachNumber"></span>
+                </p>
+
+                <p class="detail">
+                    <strong>Station</strong>
+                    <span id="station"></span>
+                </p>
+
+                <p class="detail">
+                    <strong>Dates</strong>
+                    <span id="dates"></span>
+                </p>
+
+                <p class="detail">
+                    <strong>Times</strong>
+                    <span id="times"></span>
+                </p>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>Department Recommendation Details</h2>
+
+                <p id="routingReason" class="detail"></p>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>Potential Duplicate Complaints</h2>
+
+                <div id="duplicateResults"></div>
+
+            </section>
+
+        </section>
+
+        <!-- PDF UPLOAD -->
+
+        <section class="panel">
+
+            <h2>Upload PDF Complaints</h2>
+
+            <p class="section-description">
+                Upload a railway complaint PDF document. The system will
+                extract its text, identify individual complaints and prepare
+                them for officer review.
+            </p>
+
+            <form
+                method="POST"
+                action="{{ url_for('upload_complaint_page') }}"
+                enctype="multipart/form-data"
+            >
+
+                <label for="pdfFile">
+                    Select a PDF document
+                </label>
+
+                <input
+                    type="file"
+                    id="pdfFile"
+                    name="pdf_file"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+                <button type="submit">
+                    Upload and Extract PDF
+                </button>
+
+            </form>
+
+        </section>
+
+    {% endif %}
+
+    <!-- PDF EXTRACTION RESULTS -->
+
+    {% if extracted_text is defined and extracted_text %}
+
+        <section class="panel">
+
+            <h2>PDF Extraction Results</h2>
+
+            <p class="section-description">
+                The document has been processed. Review the extracted
+                information and the detected complaint candidates below.
+            </p>
+
+            <div class="file-information">
+
+                <strong>Uploaded Filename:</strong>
+                {{ uploaded_filename|default('Not available') }}<br>
+
+                <strong>Total Pages:</strong>
+                {{ total_pages|default('Not available') }}<br>
+
+                <strong>Extraction Method:</strong>
+                {{ extraction_method|default('Not available') }}<br>
+
+                <strong>Text Pages:</strong>
+                {{ text_pages|default('Not available') }}<br>
+
+                <strong>OCR Pages:</strong>
+                {{ ocr_pages|default('Not available') }}<br>
+
+                <strong>Detected Complaint Candidates:</strong>
+                {{ candidate_count|default(0) }}
+
+            </div>
+
+            {% if batch_id %}
+
+                <a
+                    href="{{ url_for('view_upload_batch', batch_id=batch_id) }}"
+                    class="button-link secondary-button"
+                >
+                    Open Batch Review
+                </a>
+
+            {% endif %}
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Extracted PDF Text</h2>
+
+            <div class="extracted-text">{{ extracted_text }}</div>
+
+        </section>
+
+    {% endif %}
+
+    <!-- BATCH DETAILS -->
+
+    {% if batch is defined and batch %}
+
+        <section class="panel">
+
+            <h2>Upload Batch Details</h2>
+
+            <div class="file-information">
+
+                <strong>Batch ID:</strong>
+                {{ batch.id }}<br>
+
+                <strong>Filename:</strong>
+                {{ batch.filename|default('Not available') }}<br>
+
+                <strong>Total Pages:</strong>
+                {{ batch.total_pages|default('Not available') }}<br>
+
+                <strong>Extraction Method:</strong>
+                {{ batch.extraction_method|default('Not available') }}<br>
+
+                {% if batch.created_at is defined %}
+
+                    <strong>Uploaded On:</strong>
+                    {{ batch.created_at }}<br>
+
+                {% endif %}
+
+                <strong>Total Candidates:</strong>
+                {{ candidate_count|default(0) }}
+
+            </div>
+
+            <h3>Review Progress</h3>
+
+            <div class="review-counts">
+
+                <div class="count-card">
+                    <h3>Awaiting Review</h3>
+                    <p>
+                        {{ review_counts.get('Awaiting Review', 0) }}
+                    </p>
+                </div>
+
+                <div class="count-card">
+                    <h3>Processing</h3>
+                    <p>
+                        {{ review_counts.get('Processing', 0) }}
+                    </p>
+                </div>
+
+                <div class="count-card">
+                    <h3>Approved</h3>
+                    <p>
+                        {{ review_counts.get('Approved', 0) }}
+                    </p>
+                </div>
+
+                <div class="count-card">
+                    <h3>Rejected</h3>
+                    <p>
+                        {{ review_counts.get('Rejected', 0) }}
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+    <!-- COMPLAINT CANDIDATE REVIEW -->
+
+    {% if complaint_candidates is defined and complaint_candidates %}
+
+        <section class="panel">
+
+            <h2>Detected Complaint Candidates</h2>
+
+            <p class="section-description">
+                Review each detected complaint. You can edit the extracted
+                complaint text before approving or rejecting it.
+                Approved complaints will be saved in the complaint system.
+            </p>
+
+            {% for candidate in complaint_candidates %}
+
+                <div class="candidate-card">
+
+                    <div class="candidate-header">
+
+                        <h3>Candidate {{ loop.index }}</h3>
+
+                        <span class="status-label
+                            {% if candidate.status == 'Approved' %}
+                                status-approved
+                            {% elif candidate.status == 'Rejected' %}
+                                status-rejected
+                            {% elif candidate.status == 'Processing' %}
+                                status-processing
+                            {% endif %}
+                        ">
+                            {{ candidate.status|default('Awaiting Review') }}
+                        </span>
+
+                    </div>
+
+                    <div class="candidate-meta">
+
+                        <strong>Candidate ID:</strong>
+                        {{ candidate.id }}<br>
+
+                        <strong>Page:</strong>
+                        {{ candidate.page|default(candidate.page_number|default('Not available')) }}<br>
+
+                        <strong>Detection Method:</strong>
+                        {{ candidate.detection_method|default('Not available') }}<br>
+
+                        <strong>Confidence:</strong>
+                        {{ candidate.confidence|default('Not available') }}
+
+                    </div>
+
+                    {% if candidate.status == 'Awaiting Review' or candidate.status == 'Processing' %}
+
+                        <form
+                            class="review-form"
+                            method="POST"
+                            action="{{ url_for('review_candidate', candidate_id=candidate.id) }}"
+                        >
+
+                            <label for="complaint_{{ candidate.id }}">
+                                Complaint Text
+                            </label>
+
+                            <textarea
+                                class="candidate-text"
+                                id="complaint_{{ candidate.id }}"
+                                name="complaint_text"
+                                required
+                            >{{ candidate.complaint_text }}</textarea>
+
+                            <div class="review-actions">
+
+                                <button
+                                    type="submit"
+                                    name="action"
+                                    value="approve"
+                                    class="approve-button"
+                                >
+                                    Approve Complaint
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    name="action"
+                                    value="reject"
+                                    class="reject-button"
+                                >
+                                    Reject Complaint
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    {% else %}
+
+                        <p class="detail">
+
+                            <strong>Complaint Text</strong>
+
+                            {{ candidate.complaint_text }}
+
+                        </p>
+
+                    {% endif %}
+
+                    {% if candidate.complaint_id %}
+
+                        <a
+                            href="/complaint/{{ candidate.complaint_id }}"
+                            class="saved-link"
+                        >
+                            View Saved Complaint #{{ candidate.complaint_id }}
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    {% elif batch is defined and batch %}
+
+        <section class="panel">
+
+            <h2>Complaint Candidates</h2>
+
+            <p class="detail">
+                No complaint candidates are available for this batch.
+            </p>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    AI-Based Railway Complaint Classification, Prioritization and Routing System
+</footer>
+
+<script>
+
+    function setText(id, value) {
+
+        document.getElementById(id).textContent =
+            value === null || value === undefined || value === ""
+                ? "Not available"
+                : value;
+
+    }
+
+    function formatList(value) {
+
+        if (!Array.isArray(value) || value.length === 0) {
+            return "None";
+        }
+
+        return value.join(", ");
+
+    }
+
+    async function analyzeComplaint() {
+
+        const complaintText =
+            document.getElementById("complaintText").value.trim();
+
+        const button =
+            document.getElementById("analyzeButton");
+
+        const status =
+            document.getElementById("statusMessage");
+
+        const resultSection =
+            document.getElementById("resultSection");
+
+        if (!complaintText) {
+
+            status.textContent = "Please enter a complaint first.";
+            status.className = "message error";
+
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Analyzing...";
+
+        status.textContent =
+            "AI models are analyzing the complaint...";
+
+        status.className = "message";
+
+        resultSection.classList.add("hidden");
+
+        try {
+
+            const response = await fetch("/api/analyze", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    complaint_text: complaintText
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Analysis failed.");
+            }
+
+            const result = data.result;
+
+            const priority = result.priority || {};
+            const department = result.department || {};
+            const sentiment = result.sentiment || {};
+            const entities = result.entities || {};
+
+            setText("categoryResult", result.category);
+
+            setText(
+                "priorityResult",
+                priority.final_priority
+            );
+
+            setText(
+                "predictedPriority",
+                priority.predicted_priority
+            );
+
+            setText(
+                "departmentResult",
+                department.recommended_department
+            );
+
+            setText(
+                "additionalDepartments",
+                formatList(department.additional_departments)
+            );
+
+            setText(
+                "sentimentResult",
+                sentiment.sentiment
+            );
+
+            const confidence = Number(sentiment.confidence);
+
+            setText(
+                "confidenceResult",
+                Number.isFinite(confidence)
+                    ? (confidence * 100).toFixed(2) + "%"
+                    : "Not available"
+            );
+
+            setText(
+                "originalComplaint",
+                result.complaint_text
+            );
+
+            setText(
+                "summaryResult",
+                result.summary
+            );
+
+            setText(
+                "trainNumber",
+                formatList(entities.train_number)
+            );
+
+            setText(
+                "coachNumber",
+                formatList(entities.coach_number)
+            );
+
+            setText(
+                "station",
+                formatList(entities.station)
+            );
+
+            setText(
+                "dates",
+                formatList(entities.dates)
+            );
+
+            setText(
+                "times",
+                formatList(entities.times)
+            );
+
+            setText(
+                "routingReason",
+                department.routing_reason
+            );
+
+            /* PRIORITY CARD */
+
+            const priorityCard =
+                document.getElementById("priorityCard");
+
+            priorityCard.className = "result-card";
+
+            const finalPriority =
+                priority.final_priority || "";
+
+            if (
+                ["Critical", "High", "Medium", "Low"]
+                .includes(finalPriority)
+            ) {
+
+                priorityCard.classList.add(
+                    finalPriority.toLowerCase()
+                );
+
+            }
+
+            /* EMERGENCY AND REVIEW ALERTS */
+
+            const emergencyAlert =
+                document.getElementById("emergencyAlert");
+
+            const reviewAlert =
+                document.getElementById("reviewAlert");
+
+            emergencyAlert.classList.add("hidden");
+            reviewAlert.classList.add("hidden");
+
+            if (priority.is_emergency) {
+
+                emergencyAlert.textContent =
+                    "EMERGENCY: " +
+                    (priority.emergency_reason || "Emergency detected.") +
+                    " Final priority is Critical. Officer attention is required.";
+
+                emergencyAlert.classList.remove("hidden");
+
+            } else if (priority.needs_urgent_review) {
+
+                reviewAlert.textContent =
+                    "URGENT REVIEW REQUIRED: A possible emergency or safety concern needs officer verification.";
+
+                reviewAlert.classList.remove("hidden");
+
+            }
+
+            if (sentiment.needs_review) {
+
+                reviewAlert.textContent =
+                    "SENTIMENT REVIEW REQUIRED: Sentiment confidence is low. Please verify the result.";
+
+                reviewAlert.classList.remove("hidden");
+
+            }
+
+            /* DUPLICATE COMPLAINTS */
+
+            const duplicates =
+                result.potential_duplicates || [];
+
+            const duplicateContainer =
+                document.getElementById("duplicateResults");
+
+            duplicateContainer.replaceChildren();
+
+            if (duplicates.length === 0) {
+
+                duplicateContainer.textContent =
+                    "No potential duplicate complaints detected.";
+
+            } else {
+
+                duplicates.forEach(item => {
+
+                    const div = document.createElement("div");
+
+                    div.className = "duplicate";
+
+                    const id = document.createElement("p");
+
+                    id.textContent =
+                        "Existing Complaint ID: " +
+                        item.complaint_id_2;
+
+                    const score = document.createElement("p");
+
+                    score.textContent =
+                        "Similarity: " +
+                        item.similarity_percentage + "%";
+
+                    const text = document.createElement("p");
+
+                    text.textContent = item.complaint_2;
+
+                    div.appendChild(id);
+                    div.appendChild(score);
+                    div.appendChild(text);
+
+                    duplicateContainer.appendChild(div);
+
+                });
+
+            }
+
+            resultSection.classList.remove("hidden");
+
+            status.textContent =
+                "Complaint analyzed and saved successfully.";
+
+            status.className = "message success";
+
+        } catch (error) {
+
+            status.textContent = error.message;
+            status.className = "message error";
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Analyze Complaint";
+
+        }
+
+    }
+
+    /* CANDIDATE REVIEW CONFIRMATION */
+
+    document.querySelectorAll(".review-form").forEach(form => {
+
+        form.addEventListener("submit", function(event) {
+
+            const submitButton = event.submitter;
+
+            if (!submitButton) {
+                return;
+            }
+
+            const action = submitButton.value;
+
+            if (action === "approve") {
+
+                if (!confirm("Are you sure you want to approve this complaint?")) {
+
+                    event.preventDefault();
+                    return;
+
+                }
+
+            } else if (action === "reject") {
+
+                if (!confirm("Are you sure you want to reject this complaint?")) {
+
+                    event.preventDefault();
+                    return;
+
+                }
+
+            } else {
+
+                event.preventDefault();
+                return;
+
+            }
+
+            const hiddenAction =
+                document.createElement("input");
+
+            hiddenAction.type = "hidden";
+            hiddenAction.name = "action";
+            hiddenAction.value = action;
+
+            form.appendChild(hiddenAction);
+
+            form.querySelectorAll("button").forEach(button => {
+
+                button.disabled = true;
+
+            });
+
+        });
+
+    });
+
+</script>
+
+</body>
+</html>

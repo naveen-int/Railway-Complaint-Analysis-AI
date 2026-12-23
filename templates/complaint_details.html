@@ -1,0 +1,755 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI-Based Railway Complaint Classification, Prioritization and Routing System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --dark-blue: #102A43;
+            --teal: #0D9488;
+            --deep-teal: #115E59;
+            --charcoal: #252B36;
+            --background: #F1F5F9;
+            --white: #FFFFFF;
+            --text: #252B36;
+            --muted: #64748B;
+            --border: #CBD5E1;
+            --red: #DC2626;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--dark-blue);
+            color: var(--white);
+            padding: 24px 35px;
+        }
+
+        .header-content {
+            max-width: 1450px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 23px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #D5E4EF;
+            font-size: 13px;
+        }
+
+        .navigation {
+            background: var(--charcoal);
+            padding: 14px 35px;
+        }
+
+        .nav-inner {
+            max-width: 1450px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .navigation a {
+            text-decoration: none;
+            color: var(--white);
+            padding: 12px 22px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            transition: background 0.2s ease,
+                        border-color 0.2s ease,
+                        transform 0.2s ease;
+        }
+
+        .navigation a.dashboard-link,
+        .navigation a.analyze-link,
+        .navigation a.complaints-link {
+            background: var(--teal);
+            border-color: var(--teal);
+        }
+
+        .navigation a.dashboard-link:hover,
+        .navigation a.analyze-link:hover,
+        .navigation a.complaints-link:hover {
+            background: var(--deep-teal);
+            border-color: var(--deep-teal);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .navigation .logout {
+            margin-left: auto;
+            background: var(--red);
+            border-color: var(--red);
+            color: var(--white);
+        }
+
+        .navigation .logout:hover {
+            background: #B91C1C;
+            border-color: #B91C1C;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 30px 35px;
+        }
+
+        .page-title {
+            margin-bottom: 20px;
+            font-size: 25px;
+            color: var(--dark-blue);
+        }
+
+        .card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 11px;
+            margin-bottom: 22px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(16, 42, 67, 0.06);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            color: var(--dark-blue);
+            margin-bottom: 18px;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 13px;
+        }
+
+        .complaint-text {
+            line-height: 1.8;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+            color: var(--text);
+        }
+
+        .summary {
+            line-height: 1.8;
+            color: #475569;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .detail-item {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .detail-item h3 {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 9px;
+            font-weight: normal;
+        }
+
+        .detail-item p {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--dark-blue);
+            overflow-wrap: anywhere;
+        }
+
+        .priority,
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .priority-Critical {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .priority-High {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .priority-Medium {
+            background: #CCFBF1;
+            color: #115E59;
+        }
+
+        .priority-Low {
+            background: #E2E8F0;
+            color: #334155;
+        }
+
+        .status-Pending {
+            background: #E2E8F0;
+            color: #334155;
+        }
+
+        .status-Under-Review {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .status-Resolved {
+            background: #CCFBF1;
+            color: #115E59;
+        }
+
+        /* REJECTED STATUS */
+
+        .status-Rejected {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .warning {
+            background: #DBEAFE;
+            color: #1E40AF;
+            border: 1px solid #93C5FD;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .emergency {
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FCA5A5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+            font-weight: bold;
+        }
+
+        .entity-list {
+            line-height: 2.2;
+            padding-left: 22px;
+            color: var(--text);
+            overflow-wrap: anywhere;
+        }
+
+        .entity-list strong {
+            color: var(--dark-blue);
+        }
+
+        .back-button {
+            display: inline-block;
+            text-decoration: none;
+            background: var(--teal);
+            color: var(--white);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.2s ease,
+                        transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background: var(--deep-teal);
+            color: var(--white);
+            transform: translateY(-1px);
+        }
+
+        .status-management {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .status-management select {
+            min-width: 220px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--white);
+            cursor: pointer;
+        }
+
+        .status-management select:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+        }
+
+        .update-button {
+            padding: 12px 22px;
+            background: var(--teal);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.2s ease,
+                        transform 0.2s ease;
+        }
+
+        .update-button:hover {
+            background: var(--deep-teal);
+            transform: translateY(-1px);
+        }
+
+        .update-button:disabled {
+            background: #94A3B8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #statusMessage {
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .success-message {
+            color: var(--deep-teal);
+            font-weight: bold;
+        }
+
+        .error-message {
+            color: #B91C1C;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                padding: 19px;
+            }
+
+            .header-content {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            header h1 {
+                font-size: 19px;
+            }
+
+            .navigation {
+                padding: 12px 15px;
+            }
+
+            .nav-inner {
+                gap: 10px;
+            }
+
+            .navigation a {
+                padding: 11px 15px;
+                font-size: 12px;
+            }
+
+            .navigation .logout {
+                margin-left: 0;
+            }
+
+            .container {
+                padding: 22px 15px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .status-management select,
+            .status-management button {
+                width: 100%;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <div class="brand">
+            <div>
+                <h1>Railway Complaint Management System</h1>
+                <p>AI-Based Complaint Classification and Prioritization</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<nav class="navigation">
+    <div class="nav-inner">
+
+        <a href="/dashboard" class="dashboard-link">Dashboard</a>
+
+        <a href="/analyze" class="analyze-link">Upload & Analyze</a>
+
+        <a href="/complaints" class="complaints-link">Complaint Management</a>
+
+        <a href="/logout" class="logout"
+           onclick="return confirm('Are you sure you want to logout?')">
+            Logout
+        </a>
+
+    </div>
+</nav>
+
+<main class="container">
+
+    <a href="/complaints" class="back-button">
+        Back to Complaints
+    </a>
+
+    <h2 class="page-title">
+        Complaint Details - #{{ complaint.id }}
+    </h2>
+
+    {% if complaint.is_emergency %}
+        <div class="emergency">
+            EMERGENCY DETECTED: Immediate officer attention is required.
+        </div>
+    {% endif %}
+
+    {% if complaint.needs_urgent_review %}
+        <div class="warning">
+            URGENT REVIEW REQUIRED: Please verify this complaint carefully.
+        </div>
+    {% endif %}
+
+    <!-- ORIGINAL COMPLAINT -->
+
+    <section class="card">
+        <h2>Original Complaint</h2>
+
+        <p class="complaint-text">
+            {{ complaint.complaint_text }}
+        </p>
+    </section>
+
+    <!-- AI ANALYSIS -->
+
+    <section class="card">
+        <h2>AI Analysis Results</h2>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <h3>Complaint Category</h3>
+                <p>{{ complaint.category or "N/A" }}</p>
+            </div>
+
+            <div class="detail-item">
+                <h3>ML Predicted Priority</h3>
+                <p>{{ complaint.predicted_priority or "N/A" }}</p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Final Priority</h3>
+                <p>
+                    <span class="priority priority-{{ complaint.final_priority or 'Low' }}">
+                        {{ complaint.final_priority or "N/A" }}
+                    </span>
+                </p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Primary Recommended Department</h3>
+                <p>{{ complaint.department or "N/A" }}</p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Additional Recommended Departments</h3>
+                <p>
+                    {% if complaint.additional_departments %}
+                        {{ complaint.additional_departments|join(", ") }}
+                    {% else %}
+                        None
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Sentiment</h3>
+                <p>{{ complaint.sentiment or "N/A" }}</p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Sentiment Confidence</h3>
+                <p>
+                    {% if complaint.sentiment_confidence is not none %}
+                        {{ "%.2f"|format(complaint.sentiment_confidence * 100) }}%
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Emergency Detected</h3>
+                <p>{{ "Yes" if complaint.is_emergency else "No" }}</p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Urgent Review Required</h3>
+                <p>{{ "Yes" if complaint.needs_urgent_review else "No" }}</p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Complaint Status</h3>
+                <p>
+                    <span
+                        id="currentStatus"
+                        class="status status-{{ (complaint.status or 'Pending').replace(' ', '-') }}"
+                    >
+                        {{ complaint.status or "Pending" }}
+                    </span>
+                </p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Submitted Date</h3>
+                <p>{{ complaint.created_at or "N/A" }}</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- OFFICER STATUS MANAGEMENT -->
+
+    <section class="card">
+
+        <h2>Officer Status Management</h2>
+
+        <p style="margin-bottom: 18px; line-height: 1.7; color: #64748B;">
+            Update the complaint status after reviewing and taking the necessary action.
+        </p>
+
+        <div class="status-management">
+
+            <select id="statusSelect">
+
+                <option value="Pending"
+                    {% if (complaint.status or 'Pending') == 'Pending' %}selected{% endif %}>
+                    Pending
+                </option>
+
+                <option value="Under Review"
+                    {% if complaint.status == 'Under Review' %}selected{% endif %}>
+                    Under Review
+                </option>
+
+                <option value="Resolved"
+                    {% if complaint.status == 'Resolved' %}selected{% endif %}>
+                    Resolved
+                </option>
+
+                <!-- NEW REJECTED OPTION -->
+
+                <option value="Rejected"
+                    {% if complaint.status == 'Rejected' %}selected{% endif %}>
+                    Rejected
+                </option>
+
+            </select>
+
+            <button
+                type="button"
+                class="update-button"
+                id="updateStatusButton"
+            >
+                Update Status
+            </button>
+
+        </div>
+
+        <p id="statusMessage" aria-live="polite"></p>
+
+    </section>
+
+    <!-- AI SUMMARY -->
+
+    <section class="card">
+        <h2>AI Complaint Summary</h2>
+
+        <p class="summary">
+            {{ complaint.summary or "No summary available." }}
+        </p>
+    </section>
+
+    <!-- ENTITY EXTRACTION -->
+
+    <section class="card">
+        <h2>Extracted Information</h2>
+
+        {% if complaint.entities %}
+
+            <ul class="entity-list">
+
+                {% for key, value in complaint.entities.items() %}
+
+                    <li>
+                        <strong>{{ key.replace("_", " ")|title }}:</strong>
+
+                        {% if value is string or value is number %}
+                            {{ value }}
+                        {% else %}
+                            {{ value|tojson }}
+                        {% endif %}
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <p>No additional information extracted.</p>
+
+        {% endif %}
+    </section>
+
+</main>
+
+<footer>
+    AI-Based Railway Complaint Classification, Prioritization and Routing System
+</footer>
+
+<script>
+
+    // UPDATE COMPLAINT STATUS
+
+    const updateButton =
+        document.getElementById("updateStatusButton");
+
+    updateButton.addEventListener("click", async function() {
+
+        const statusSelect =
+            document.getElementById("statusSelect");
+
+        const statusMessage =
+            document.getElementById("statusMessage");
+
+        const currentStatus =
+            document.getElementById("currentStatus");
+
+        const selectedStatus = statusSelect.value;
+
+        updateButton.disabled = true;
+        updateButton.textContent = "Updating...";
+
+        statusMessage.textContent = "";
+        statusMessage.className = "";
+
+        try {
+
+            const response = await fetch(
+                "/api/complaints/{{ complaint.id }}/status",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        status: selectedStatus
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Unable to update complaint status."
+                );
+            }
+
+            // UPDATE DISPLAYED STATUS
+
+            currentStatus.textContent = selectedStatus;
+
+            currentStatus.className =
+                "status status-" + selectedStatus.replace(/ /g, "-");
+
+            // SUCCESS MESSAGE
+
+            statusMessage.textContent =
+                "Complaint status successfully updated to " +
+                selectedStatus + ".";
+
+            statusMessage.className = "success-message";
+
+        } catch (error) {
+
+            statusMessage.textContent = error.message;
+            statusMessage.className = "error-message";
+
+            console.error(error);
+
+        } finally {
+
+            updateButton.disabled = false;
+            updateButton.textContent = "Update Status";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

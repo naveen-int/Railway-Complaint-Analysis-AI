@@ -1,0 +1,1063 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI-Based Railway Complaint Classification, Prioritization and Routing System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --dark-blue: #102A43;
+            --teal: #0D9488;
+            --deep-teal: #115E59;
+            --charcoal: #252B36;
+            --background: #F1F5F9;
+            --white: #FFFFFF;
+            --text: #263445;
+            --muted: #64748B;
+            --border: #DCE3EA;
+            --red: #DC2626;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+        }
+
+        header {
+            background: var(--dark-blue);
+            color: var(--white);
+            padding: 22px 30px;
+        }
+
+        header h1 {
+            margin-bottom: 7px;
+            font-size: 23px;
+            line-height: 1.4;
+        }
+
+        header p {
+            color: #DCE7F0;
+            font-size: 14px;
+        }
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .navigation a {
+            display: inline-block;
+            padding: 11px 18px;
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid transparent;
+            transition: 0.2s ease;
+        }
+
+        .navigation .dashboard-link,
+        .navigation .analyze-link,
+        .navigation .complaints-link {
+            background: var(--deep-teal);
+            border-color: var(--deep-teal);
+        }
+
+        .navigation .dashboard-link:hover,
+        .navigation .analyze-link:hover,
+        .navigation .complaints-link:hover {
+            background: var(--teal);
+            border-color: var(--teal);
+            transform: translateY(-2px);
+        }
+
+        .navigation .logout {
+            background: var(--red);
+            border-color: var(--red);
+            margin-left: auto;
+        }
+
+        .navigation .logout:hover {
+            background: #B91C1C;
+            border-color: #B91C1C;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: 30px auto;
+            padding: 0 25px;
+        }
+
+        .page-heading {
+            margin: 10px 0 8px;
+            color: var(--dark-blue);
+            font-size: 24px;
+        }
+
+        .page-description {
+            color: var(--muted);
+            margin-bottom: 22px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+            padding: 18px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            box-shadow: 0 2px 8px rgba(16, 42, 67, 0.05);
+        }
+
+        input,
+        select {
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            min-width: 190px;
+            background: var(--white);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+        }
+
+        #searchInput {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        button {
+            padding: 10px 17px;
+            background: var(--teal);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            background: var(--deep-teal);
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #refreshButton {
+            background: var(--deep-teal);
+        }
+
+        #refreshButton:hover {
+            background: var(--dark-blue);
+        }
+
+        #message {
+            margin: 15px 0;
+            padding: 13px 16px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: var(--white);
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            box-shadow: 0 3px 10px rgba(16, 42, 67, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1150px;
+        }
+
+        th,
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--dark-blue);
+            color: var(--white);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th:first-child {
+            border-radius: 7px 0 0 0;
+        }
+
+        th:last-child {
+            border-radius: 0 7px 0 0;
+        }
+
+        tr:hover {
+            background: #F1F5F9;
+        }
+
+        .priority {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .Critical {
+            color: var(--red);
+        }
+
+        .High {
+            color: #2563EB;
+        }
+
+        .Medium {
+            color: var(--deep-teal);
+        }
+
+        .Low {
+            color: #64748B;
+        }
+
+        .emergency {
+            color: var(--red);
+            font-weight: bold;
+        }
+
+        .urgent {
+            color: #2563EB;
+            font-weight: bold;
+        }
+
+        .status-select {
+            min-width: 135px;
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        .status-button {
+            margin-top: 7px;
+            padding: 8px 13px;
+            background: var(--teal);
+            border-radius: 7px;
+        }
+
+        .status-button:hover {
+            background: var(--deep-teal);
+        }
+
+        .view-link {
+            display: inline-block;
+            padding: 8px 13px;
+            background: var(--charcoal);
+            color: var(--white);
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
+
+        .view-link:hover {
+            background: var(--dark-blue);
+        }
+
+        .archive-section {
+            display: flex;
+            justify-content: center;
+            margin-top: 24px;
+            padding: 20px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+        }
+
+        #viewToggleButton {
+            min-width: 250px;
+            padding: 13px 22px;
+            background: var(--dark-blue);
+            font-size: 14px;
+        }
+
+        #viewToggleButton:hover {
+            background: var(--deep-teal);
+        }
+
+        .archive-note {
+            margin-top: 10px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer {
+            margin-top: 25px;
+            padding: 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 19px;
+            }
+
+            .navigation {
+                gap: 9px;
+            }
+
+            .navigation a {
+                padding: 10px 13px;
+                font-size: 12px;
+            }
+
+            .navigation .logout {
+                margin-left: 0;
+            }
+
+            .container {
+                margin-top: 20px;
+                padding: 0 15px;
+            }
+
+            .filters {
+                padding: 13px;
+            }
+
+            input,
+            select,
+            #searchInput {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            #refreshButton {
+                width: 100%;
+            }
+
+            .table-container {
+                padding: 10px;
+            }
+
+            #viewToggleButton {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <h1>AI-Based Railway Complaint Classification, Prioritization and Routing System</h1>
+
+    <p>Officer Complaint Management Portal</p>
+
+    <nav class="navigation">
+
+        <a href="/dashboard" class="dashboard-link">Dashboard</a>
+
+        <a href="/analyze" class="analyze-link">Upload &amp; Analyze</a>
+
+        <a href="/complaints" class="complaints-link">Complaint Management</a>
+
+        <a href="/logout" class="logout"
+           onclick="return confirm('Are you sure you want to logout?')">
+            Logout
+        </a>
+
+    </nav>
+
+</header>
+
+<main class="container">
+
+    <h1 class="page-heading" id="pageHeading">
+        Active Complaints
+    </h1>
+
+    <p class="page-description" id="pageDescription">
+        View and manage complaints that are currently pending or under review.
+    </p>
+
+    <div class="filters">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search complaints..."
+        >
+
+        <select id="categoryFilter">
+            <option value="">All Categories</option>
+        </select>
+
+        <select id="priorityFilter">
+            <option value="">All Priorities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+        </select>
+
+        <select id="statusFilter">
+            <option value="">All Active Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Under Review">Under Review</option>
+        </select>
+
+        <button id="refreshButton" type="button">Refresh Data</button>
+
+    </div>
+
+    <p id="message">Loading complaints...</p>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Complaint</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Department</th>
+                    <th>Sentiment</th>
+                    <th>Alert</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="complaintTable"></tbody>
+        </table>
+
+    </div>
+
+    <div class="archive-section">
+
+        <div>
+            <button id="viewToggleButton" type="button">
+                View All Archived Complaints
+            </button>
+
+            <p class="archive-note" id="archiveNote">
+                Resolved and rejected complaints are stored in the archive.
+            </p>
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    AI-Based Railway Complaint Classification, Prioritization and Routing System
+</footer>
+
+<script>
+
+    let complaints = [];
+    let currentView = "active";
+
+    /*
+     * NORMALIZE STATUS
+     * Handles uppercase/lowercase and extra spaces.
+     */
+
+    function normalizeStatus(status) {
+
+        return String(status || "Pending")
+            .trim()
+            .toLowerCase();
+
+    }
+
+    /*
+     * LOAD COMPLAINTS FROM DATABASE API
+     */
+
+    async function loadComplaints() {
+
+        const message = document.getElementById("message");
+
+        message.textContent = "Loading complaints...";
+
+        try {
+
+            const response = await fetch("/api/complaints", {
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load complaints.");
+            }
+
+            const data = await response.json();
+
+            complaints = Array.isArray(data)
+                ? data
+                : (
+                    Array.isArray(data.complaints)
+                        ? data.complaints
+                        : []
+                );
+
+            loadCategories();
+
+            displayComplaints();
+
+        } catch (error) {
+
+            message.textContent =
+                "Error loading complaints: " + error.message;
+
+            console.error(error);
+
+        }
+    }
+
+    /*
+     * LOAD CATEGORY FILTER OPTIONS
+     */
+
+    function loadCategories() {
+
+        const categoryFilter =
+            document.getElementById("categoryFilter");
+
+        const selectedValue = categoryFilter.value;
+
+        categoryFilter.replaceChildren(
+            new Option("All Categories", "")
+        );
+
+        const categories = [
+            ...new Set(
+                complaints
+                    .map(c => c.category)
+                    .filter(Boolean)
+            )
+        ].sort();
+
+        categories.forEach(category => {
+
+            categoryFilter.add(
+                new Option(category, category)
+            );
+
+        });
+
+        categoryFilter.value = selectedValue;
+    }
+
+    /*
+     * CHANGE ACTIVE / ARCHIVED VIEW
+     */
+
+    function toggleComplaintView() {
+
+        const heading =
+            document.getElementById("pageHeading");
+
+        const description =
+            document.getElementById("pageDescription");
+
+        const toggleButton =
+            document.getElementById("viewToggleButton");
+
+        const statusFilter =
+            document.getElementById("statusFilter");
+
+        if (currentView === "active") {
+
+            currentView = "archived";
+
+            heading.textContent = "Archived Complaints";
+
+            description.textContent =
+                "View all resolved and rejected railway complaints.";
+
+            toggleButton.textContent =
+                "Back to Active Complaints";
+
+            statusFilter.replaceChildren(
+                new Option("All Archived Statuses", ""),
+                new Option("Resolved", "Resolved"),
+                new Option("Rejected", "Rejected")
+            );
+
+        } else {
+
+            currentView = "active";
+
+            heading.textContent = "Active Complaints";
+
+            description.textContent =
+                "View and manage complaints that are currently pending or under review.";
+
+            toggleButton.textContent =
+                "View All Archived Complaints";
+
+            statusFilter.replaceChildren(
+                new Option("All Active Statuses", ""),
+                new Option("Pending", "Pending"),
+                new Option("Under Review", "Under Review")
+            );
+
+        }
+
+        statusFilter.value = "";
+
+        displayComplaints();
+    }
+
+    /*
+     * DISPLAY COMPLAINTS
+     */
+
+    function displayComplaints() {
+
+        const table =
+            document.getElementById("complaintTable");
+
+        const message =
+            document.getElementById("message");
+
+        table.replaceChildren();
+
+        const search =
+            document.getElementById("searchInput")
+                .value.toLowerCase().trim();
+
+        const category =
+            document.getElementById("categoryFilter").value;
+
+        const priority =
+            document.getElementById("priorityFilter").value;
+
+        const status =
+            document.getElementById("statusFilter").value;
+
+        /*
+         * FIRST FILTER:
+         * Active = Pending + Under Review
+         * Archived = Resolved + Rejected
+         */
+
+        const viewFiltered = complaints.filter(c => {
+
+            const complaintStatus = normalizeStatus(c.status);
+
+            if (currentView === "active") {
+
+                return (
+                    complaintStatus === "pending" ||
+                    complaintStatus === "under review"
+                );
+
+            }
+
+            return (
+                complaintStatus === "resolved" ||
+                complaintStatus === "rejected"
+            );
+
+        });
+
+        /*
+         * SECOND FILTER:
+         * Search, category, priority and status.
+         */
+
+        const filtered = viewFiltered.filter(c => {
+
+            const text =
+                String(c.complaint_text || "").toLowerCase();
+
+            return (
+                text.includes(search) &&
+                (!category || c.category === category) &&
+                (!priority || c.final_priority === priority) &&
+                (
+                    !status ||
+                    normalizeStatus(c.status) === normalizeStatus(status)
+                )
+            );
+
+        });
+
+        const viewName =
+            currentView === "active"
+                ? "active complaints"
+                : "archived complaints";
+
+        message.textContent =
+            `Showing ${filtered.length} of ${viewFiltered.length} ${viewName}.`;
+
+        /*
+         * EMPTY VIEW MESSAGE
+         */
+
+        if (filtered.length === 0) {
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 9;
+
+            cell.textContent =
+                currentView === "active"
+                    ? "No active complaints found."
+                    : "No archived complaints found.";
+
+            cell.style.textAlign = "center";
+            cell.style.padding = "25px";
+
+            row.appendChild(cell);
+            table.appendChild(row);
+
+            return;
+        }
+
+        /*
+         * CREATE COMPLAINT ROWS
+         */
+
+        filtered.forEach(c => {
+
+            const row = document.createElement("tr");
+
+            // ID
+
+            const idCell = document.createElement("td");
+
+            idCell.textContent = c.id ?? "N/A";
+
+            row.appendChild(idCell);
+
+            // COMPLAINT TEXT
+
+            const complaintCell = document.createElement("td");
+
+            complaintCell.textContent =
+                c.complaint_text ?? "N/A";
+
+            row.appendChild(complaintCell);
+
+            // CATEGORY
+
+            const categoryCell = document.createElement("td");
+
+            categoryCell.textContent =
+                c.category ?? "N/A";
+
+            row.appendChild(categoryCell);
+
+            // PRIORITY
+
+            const priorityCell = document.createElement("td");
+
+            priorityCell.textContent =
+                c.final_priority ?? "N/A";
+
+            priorityCell.className =
+                "priority " + (c.final_priority || "");
+
+            row.appendChild(priorityCell);
+
+            // DEPARTMENT
+
+            const departmentCell = document.createElement("td");
+
+            departmentCell.textContent =
+                c.department ?? "N/A";
+
+            row.appendChild(departmentCell);
+
+            // SENTIMENT
+
+            const sentimentCell = document.createElement("td");
+
+            sentimentCell.textContent =
+                c.sentiment ?? "N/A";
+
+            row.appendChild(sentimentCell);
+
+            // ALERT
+
+            const alertCell = document.createElement("td");
+
+            if (
+                c.is_emergency === true ||
+                c.is_emergency === 1
+            ) {
+
+                alertCell.textContent = "EMERGENCY";
+                alertCell.className = "emergency";
+
+            } else if (
+                c.needs_urgent_review === true ||
+                c.needs_urgent_review === 1
+            ) {
+
+                alertCell.textContent = "Urgent Review";
+                alertCell.className = "urgent";
+
+            } else {
+
+                alertCell.textContent = "Normal";
+
+            }
+
+            row.appendChild(alertCell);
+
+            // STATUS
+
+            const statusCell = document.createElement("td");
+
+            const currentStatus = c.status || "Pending";
+
+            if (currentView === "archived") {
+
+                const statusLabel =
+                    document.createElement("strong");
+
+                statusLabel.textContent = currentStatus;
+
+                statusLabel.style.color =
+                    normalizeStatus(currentStatus) === "rejected"
+                        ? "var(--red)"
+                        : "var(--deep-teal)";
+
+                statusCell.appendChild(statusLabel);
+
+            } else {
+
+                const statusSelect =
+                    document.createElement("select");
+
+                statusSelect.className = "status-select";
+
+                const statuses = [
+                    "Pending",
+                    "Under Review",
+                    "Resolved",
+                    "Rejected"
+                ];
+
+                statuses.forEach(s => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = s;
+                    option.textContent = s;
+
+                    statusSelect.appendChild(option);
+
+                });
+
+                statusSelect.value = currentStatus;
+
+                statusCell.appendChild(statusSelect);
+
+            }
+
+            row.appendChild(statusCell);
+
+            // ACTION
+
+            const actionCell = document.createElement("td");
+
+            const viewLink = document.createElement("a");
+
+            viewLink.textContent = "View";
+            viewLink.className = "view-link";
+
+            viewLink.href =
+                `/complaint/${encodeURIComponent(c.id)}`;
+
+            actionCell.appendChild(viewLink);
+
+            /*
+             * UPDATE BUTTON ONLY IN ACTIVE VIEW
+             */
+
+            if (currentView === "active") {
+
+                const updateButton =
+                    document.createElement("button");
+
+                updateButton.textContent = "Update";
+                updateButton.className = "status-button";
+
+                updateButton.addEventListener("click", function() {
+
+                    const statusSelect =
+                        statusCell.querySelector(".status-select");
+
+                    updateComplaintStatus(
+                        c.id,
+                        statusSelect.value,
+                        updateButton
+                    );
+
+                });
+
+                actionCell.appendChild(
+                    document.createElement("br")
+                );
+
+                actionCell.appendChild(updateButton);
+
+            }
+
+            row.appendChild(actionCell);
+
+            table.appendChild(row);
+
+        });
+
+    }
+
+    /*
+     * UPDATE COMPLAINT STATUS
+     */
+
+    async function updateComplaintStatus(id, status, button) {
+
+        button.disabled = true;
+        button.textContent = "Updating...";
+
+        try {
+
+            const response = await fetch(
+                `/api/complaints/${encodeURIComponent(id)}/status`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        status: status
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.error ||
+                    data.message ||
+                    "Unable to update complaint status."
+                );
+
+            }
+
+            /*
+             * RELOAD FROM SERVER AFTER SUCCESS.
+             * A Resolved or Rejected complaint will disappear
+             * from Active and appear in Archived.
+             */
+
+            await loadComplaints();
+
+            document.getElementById("message").textContent =
+                `Complaint ${id}: Status successfully updated to ${status}.`;
+
+        } catch (error) {
+
+            document.getElementById("message").textContent =
+                "Update failed: " + error.message;
+
+            console.error(error);
+
+            button.disabled = false;
+            button.textContent = "Update";
+
+        }
+
+    }
+
+    /*
+     * EVENT LISTENERS
+     */
+
+    document.getElementById("searchInput")
+        .addEventListener("input", displayComplaints);
+
+    document.getElementById("categoryFilter")
+        .addEventListener("change", displayComplaints);
+
+    document.getElementById("priorityFilter")
+        .addEventListener("change", displayComplaints);
+
+    document.getElementById("statusFilter")
+        .addEventListener("change", displayComplaints);
+
+    document.getElementById("refreshButton")
+        .addEventListener("click", loadComplaints);
+
+    document.getElementById("viewToggleButton")
+        .addEventListener("click", toggleComplaintView);
+
+    /*
+     * INITIAL LOAD
+     */
+
+    loadComplaints();
+
+</script>
+
+</body>
+</html>

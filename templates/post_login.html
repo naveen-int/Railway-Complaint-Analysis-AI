@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Officer Portal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #F1F5F9;
+            color: #252B36;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #102A43;
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 25px;
+            line-height: 1.5;
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #DCE6EF;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        .content {
+            width: 100%;
+            max-width: 850px;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid #DCE4EC;
+            box-shadow: 0 4px 18px rgba(16, 42, 67, 0.09);
+            text-align: center;
+        }
+
+        h2 {
+            color: #102A43;
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .welcome {
+            color: #115E59;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #64748B;
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .option {
+            border: 1px solid #DCE4EC;
+            border-radius: 10px;
+            padding: 28px 22px;
+        }
+
+        .option h3 {
+            color: #102A43;
+            margin-bottom: 12px;
+            font-size: 19px;
+        }
+
+        .option p {
+            color: #64748B;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .dashboard-btn {
+            background: #115E59;
+        }
+
+        .dashboard-btn:hover {
+            background: #0D9488;
+        }
+
+        .register-btn {
+            background: #0D9488;
+        }
+
+        .register-btn:hover {
+            background: #115E59;
+        }
+
+        .logout {
+            display: inline-block;
+            margin-top: 25px;
+            color: #DC2626;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748B;
+            font-size: 13px;
+            padding: 20px;
+        }
+
+        @media (max-width: 650px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI-Based Railway Complaint Classification, Prioritization and Routing System</h1>
+    <p>Officer Complaint Management Portal</p>
+</header>
+
+<main class="main-container">
+
+    <section class="content">
+
+        <h2>Officer Account Access</h2>
+
+        <p class="welcome">
+            Welcome, {{ officer_username }}
+        </p>
+
+        <p class="description">
+            Login successful. Choose how you would like to continue.
+        </p>
+
+        <div class="options">
+
+            <div class="option">
+
+                <h3>Open Dashboard</h3>
+
+                <p>
+                    Access the dashboard, analyze railway complaints,
+                    and manage complaint records.
+                </p>
+
+                <a
+                    href="{{ url_for('dashboard') }}"
+                    class="btn dashboard-btn"
+                >
+                    Open Dashboard
+                </a>
+
+            </div>
+
+            <div class="option">
+
+                <h3>Register New Officer</h3>
+
+                <p>
+                    Open the officer registration page
+                    to create another officer account.
+                </p>
+
+                <a
+                    href="{{ url_for('register_officer') }}"
+                    class="btn register-btn"
+                >
+                    Register New Officer
+                </a>
+
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            Logout
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+    AI-Based Railway Complaint Classification, Prioritization and Routing System
+</footer>
+
+</body>
+</html>

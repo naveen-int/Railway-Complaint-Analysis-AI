@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Officer Login - AI-Based Railway Complaint Classification, Prioritization and Routing System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #F1F5F9;
+            color: #252B36;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #102A43;
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 25px;
+            line-height: 1.5;
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #DCE6EF;
+            font-size: 15px;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 20px;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 440px;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            border: 1px solid #DCE4EC;
+            box-shadow: 0 4px 18px rgba(16, 42, 67, 0.09);
+        }
+
+        .form-card h2 {
+            color: #102A43;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .form-description {
+            text-align: center;
+            color: #64748B;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #252B36;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            border-color: #0D9488;
+            box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 13px;
+            background: #115E59;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #0D9488;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
+        }
+
+        .success {
+            background: #CCFBF1;
+            color: #115E59;
+            border: 1px solid #99F6E4;
+        }
+
+        .switch-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #115E59;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .switch-link:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748B;
+            font-size: 13px;
+            padding: 20px 15px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 20px;
+            }
+
+            .form-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI-Based Railway Complaint Classification, Prioritization and Routing System</h1>
+    <p>Officer Complaint Management Portal</p>
+</header>
+
+<main class="main-container">
+
+    <section class="form-card">
+
+        {% if page_mode == "register" %}
+
+            <h2>New Officer Registration</h2>
+
+            <p class="form-description">
+                Create a new officer account to access the complaint management portal.
+            </p>
+
+        {% else %}
+
+            <h2>Officer Login</h2>
+
+            <p class="form-description">
+                Enter your officer credentials to access the portal.
+            </p>
+
+        {% endif %}
+
+        {% if error %}
+            <div class="message error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if success %}
+            <div class="message success">
+                {{ success }}
+            </div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ 'error' if category == 'error' else 'success' }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if page_mode == "register" %}
+
+            <!-- REGISTRATION FORM -->
+
+            <form method="POST" action="{{ url_for('register_officer') }}">
+
+                <div class="form-group">
+                    <label for="register_username">Username</label>
+                    <input
+                        type="text"
+                        id="register_username"
+                        name="username"
+                        minlength="3"
+                        maxlength="50"
+                        autocomplete="username"
+                        placeholder="Create username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="register_password">Password</label>
+                    <input
+                        type="password"
+                        id="register_password"
+                        name="password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Create password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Confirm password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Register Officer
+                </button>
+
+            </form>
+
+            <a href="{{ url_for('login') }}" class="switch-link">
+                Back to Login
+            </a>
+
+        {% else %}
+
+            <!-- LOGIN FORM -->
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <div class="form-group">
+                    <label for="login_username">Username</label>
+                    <input
+                        type="text"
+                        id="login_username"
+                        name="username"
+                        autocomplete="username"
+                        placeholder="Enter your username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login_password">Password</label>
+                    <input
+                        type="password"
+                        id="login_password"
+                        name="password"
+                        autocomplete="current-password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Login
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    AI-Based Railway Complaint Classification, Prioritization and Routing System
+</footer>
+
+</body>
+</html>

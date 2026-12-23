@@ -1,0 +1,762 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI-Based Railway Complaint Classification, Prioritization and Routing System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --dark-blue: #102A43;
+            --teal: #0D9488;
+            --deep-teal: #115E59;
+            --charcoal: #252B36;
+            --background: #F1F5F9;
+            --white: #FFFFFF;
+            --text: #263445;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --red: #DC2626;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--dark-blue);
+            color: var(--white);
+            padding: 24px 35px;
+        }
+
+        .header-content {
+            max-width: 1450px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 23px;
+            margin-bottom: 7px;
+            line-height: 1.4;
+        }
+
+        header p {
+            color: #D5E4EF;
+            font-size: 14px;
+        }
+
+        .logout {
+            text-decoration: none;
+            background: var(--red);
+            border: 1px solid var(--red);
+            color: var(--white);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            white-space: nowrap;
+            transition: background 0.3s ease,
+                        transform 0.3s ease,
+                        box-shadow 0.3s ease;
+        }
+
+        .logout:hover {
+            background: #B91C1C;
+            border-color: #B91C1C;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(220, 38, 38, 0.2);
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 30px 35px;
+        }
+
+        .welcome-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .welcome-section h2 {
+            font-size: 25px;
+            color: var(--dark-blue);
+            margin-bottom: 8px;
+        }
+
+        .welcome-section p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            color: var(--dark-blue);
+            margin-bottom: 17px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .action-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+            transition: 0.2s;
+        }
+
+        .action-card:hover {
+            box-shadow: 0 6px 18px rgba(16,42,67,0.09);
+            border-color: var(--teal);
+        }
+
+        .action-card h3 {
+            font-size: 17px;
+            color: var(--dark-blue);
+            margin-bottom: 8px;
+        }
+
+        .action-card p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .action-button {
+            display: inline-block;
+            background: var(--charcoal);
+            color: var(--white);
+            text-decoration: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            border: 1px solid var(--deep-teal);
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            transition: background 0.3s ease,
+                        color 0.3s ease,
+                        border-color 0.3s ease,
+                        transform 0.3s ease,
+                        box-shadow 0.3s ease;
+        }
+
+        .action-button:hover {
+            background: var(--teal);
+            color: var(--white);
+            border-color: var(--teal);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(13, 148, 136, 0.2);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 21px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--teal);
+            box-shadow: 0 2px 7px rgba(16,42,67,0.035);
+        }
+
+        .stat-card h3 {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .stat-card p {
+            font-size: 30px;
+            font-weight: bold;
+            color: var(--dark-blue);
+        }
+
+        .critical {
+            border-top-color: #DC2626;
+        }
+
+        .high {
+            border-top-color: var(--dark-blue);
+        }
+
+        .medium {
+            border-top-color: var(--teal);
+        }
+
+        .low {
+            border-top-color: var(--deep-teal);
+        }
+
+        .pending {
+            border-top-color: var(--teal);
+        }
+
+        .review {
+            border-top-color: var(--dark-blue);
+        }
+
+        .resolved {
+            border-top-color: var(--deep-teal);
+        }
+
+        .table-section {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(16,42,67,0.04);
+            overflow-x: auto;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .table-header .section-title {
+            margin-bottom: 0;
+        }
+
+        button {
+            background: var(--teal);
+            color: var(--white);
+            border: none;
+            padding: 11px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: var(--deep-teal);
+        }
+
+        .message {
+            margin: 14px 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .error {
+            color: #B91C1C;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        th {
+            background: #F1F5F9;
+            color: var(--dark-blue);
+            font-weight: bold;
+        }
+
+        tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+        .complaint-text {
+            max-width: 350px;
+            line-height: 1.5;
+        }
+
+        .priority {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .priority-Critical {
+            background: #FEE2E2;
+            color: #B91C1C;
+        }
+
+        .priority-High {
+            background: #DBEAFE;
+            color: #1D4ED8;
+        }
+
+        .priority-Medium {
+            background: #CCFBF1;
+            color: var(--deep-teal);
+        }
+
+        .priority-Low {
+            background: #E2E8F0;
+            color: #334155;
+        }
+
+        .status {
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .status-Pending {
+            color: var(--deep-teal);
+        }
+
+        .status-Under-Review {
+            color: #2563EB;
+        }
+
+        .status-Resolved {
+            color: var(--teal);
+        }
+
+        .status-Rejected {
+            color: #B91C1C;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                padding: 19px;
+            }
+
+            .header-content {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            header h1 {
+                font-size: 19px;
+            }
+
+            .container {
+                padding: 22px 15px;
+            }
+
+            .welcome-section h2 {
+                font-size: 22px;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-card p {
+                font-size: 25px;
+            }
+
+            .table-section {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <div class="brand">
+                <div>
+                    <h1>AI-Based Railway Complaint Classification, Prioritization and Routing System</h1>
+                    <p>Officer Complaint Management Portal</p>
+                </div>
+            </div>
+
+            <a href="/logout"
+               class="logout"
+               onclick="return confirm('Are you sure you want to logout?')">
+                Logout
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome-section">
+            <div>
+                <h2>Dashboard Overview</h2>
+                <p>Monitor railway complaints and their current status.</p>
+            </div>
+        </section>
+
+        <section class="quick-actions">
+
+            <div class="action-card">
+                <div>
+                    <h3>Upload & Analyze Complaint</h3>
+                    <p>Submit a text complaint or upload a PDF for AI analysis.</p>
+                </div>
+
+                <a href="/analyze" class="action-button">
+                    Upload &amp; Analyze
+                </a>
+            </div>
+
+            <div class="action-card">
+                <div>
+                    <h3>Complaint Management</h3>
+                    <p>View active and archived complaints, check priorities and manage complaint status.</p>
+                </div>
+
+                <a href="/complaints" class="action-button">
+                    Manage Complaints
+                </a>
+            </div>
+
+        </section>
+
+        <h2 class="section-title">Complaint Statistics</h2>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <h3>Total Complaints</h3>
+                <p id="totalComplaints">0</p>
+            </div>
+
+            <div class="stat-card critical">
+                <h3>Critical Complaints</h3>
+                <p id="criticalCount">0</p>
+            </div>
+
+            <div class="stat-card high">
+                <h3>High Priority</h3>
+                <p id="highCount">0</p>
+            </div>
+
+            <div class="stat-card medium">
+                <h3>Medium Priority</h3>
+                <p id="mediumCount">0</p>
+            </div>
+
+            <div class="stat-card low">
+                <h3>Low Priority</h3>
+                <p id="lowCount">0</p>
+            </div>
+
+        </section>
+
+        <h2 class="section-title">Complaint Status Overview</h2>
+
+        <section class="stats">
+
+            <div class="stat-card pending">
+                <h3>Pending Complaints</h3>
+                <p id="pendingCount">0</p>
+            </div>
+
+            <div class="stat-card review">
+                <h3>Under Review</h3>
+                <p id="reviewCount">0</p>
+            </div>
+
+            <div class="stat-card resolved">
+                <h3>Resolved Complaints</h3>
+                <p id="resolvedCount">0</p>
+            </div>
+
+        </section>
+
+        <section class="table-section">
+
+            <div class="table-header">
+                <h2 class="section-title">Recent Active Complaints</h2>
+
+                <button onclick="loadComplaints()">
+                    Refresh Data
+                </button>
+            </div>
+
+            <p id="statusMessage" class="message">
+                Loading complaints...
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Complaint</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Department</th>
+                        <th>Sentiment</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="complaintsTable">
+                    <tr>
+                        <td colspan="8">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </section>
+
+    </main>
+
+    <footer>
+        AI-Based Railway Complaint Classification, Prioritization and Routing System
+    </footer>
+
+    <script>
+        async function loadComplaints() {
+
+            const statusMessage =
+                document.getElementById("statusMessage");
+
+            const tableBody =
+                document.getElementById("complaintsTable");
+
+            statusMessage.textContent = "Loading complaints...";
+            statusMessage.className = "message";
+
+            try {
+
+                const response = await fetch("/api/complaints");
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve complaints.");
+                }
+
+                const data = await response.json();
+
+                const complaints = Array.isArray(data.complaints)
+                    ? data.complaints
+                    : [];
+
+                /*
+                 * STATISTICS
+                 * These counts include ALL complaints,
+                 * including Resolved and Rejected complaints.
+                 */
+
+                document.getElementById("totalComplaints").textContent =
+                    data.total_complaints ?? complaints.length;
+
+                document.getElementById("criticalCount").textContent =
+                    complaints.filter(c => c.final_priority === "Critical").length;
+
+                document.getElementById("highCount").textContent =
+                    complaints.filter(c => c.final_priority === "High").length;
+
+                document.getElementById("mediumCount").textContent =
+                    complaints.filter(c => c.final_priority === "Medium").length;
+
+                document.getElementById("lowCount").textContent =
+                    complaints.filter(c => c.final_priority === "Low").length;
+
+                document.getElementById("pendingCount").textContent =
+                    complaints.filter(c =>
+                        (c.status || "Pending") === "Pending"
+                    ).length;
+
+                document.getElementById("reviewCount").textContent =
+                    complaints.filter(c =>
+                        c.status === "Under Review"
+                    ).length;
+
+                document.getElementById("resolvedCount").textContent =
+                    complaints.filter(c =>
+                        c.status === "Resolved"
+                    ).length;
+
+                /*
+                 * ACTIVE COMPLAINT FILTER
+                 * Only Pending and Under Review appear
+                 * in the Dashboard Recent Complaints table.
+                 */
+
+                const activeComplaints = complaints.filter(complaint => {
+
+                    const status = complaint.status || "Pending";
+
+                    return status === "Pending" ||
+                           status === "Under Review";
+
+                });
+
+                tableBody.replaceChildren();
+
+                if (activeComplaints.length === 0) {
+
+                    const row = document.createElement("tr");
+                    const cell = document.createElement("td");
+
+                    cell.colSpan = 8;
+                    cell.textContent = "No active complaints found.";
+
+                    row.appendChild(cell);
+                    tableBody.appendChild(row);
+
+                } else {
+
+                    activeComplaints.forEach(complaint => {
+
+                        const row = document.createElement("tr");
+
+                        const values = [
+                            complaint.id,
+                            complaint.complaint_text,
+                            complaint.category,
+                            complaint.final_priority,
+                            complaint.department,
+                            complaint.sentiment,
+                            complaint.status || "Pending",
+                            complaint.created_at
+                        ];
+
+                        values.forEach((value, index) => {
+
+                            const cell = document.createElement("td");
+
+                            if (index === 1) {
+                                cell.className = "complaint-text";
+                            }
+
+                            if (index === 3) {
+
+                                const badge = document.createElement("span");
+
+                                badge.className =
+                                    "priority priority-" + (value || "Low");
+
+                                badge.textContent = value || "Unknown";
+
+                                cell.appendChild(badge);
+
+                            } else if (index === 6) {
+
+                                const statusText =
+                                    document.createElement("span");
+
+                                statusText.className =
+                                    "status status-" +
+                                    (value || "Pending").replaceAll(" ", "-");
+
+                                statusText.textContent =
+                                    value || "Pending";
+
+                                cell.appendChild(statusText);
+
+                            } else {
+
+                                cell.textContent = value ?? "N/A";
+
+                            }
+
+                            row.appendChild(cell);
+
+                        });
+
+                        tableBody.appendChild(row);
+
+                    });
+
+                }
+
+                statusMessage.textContent =
+                    "Active complaint data loaded successfully. " +
+                    activeComplaints.length +
+                    " active complaints found.";
+
+            } catch (error) {
+
+                statusMessage.textContent =
+                    "Error: " + error.message;
+
+                statusMessage.className = "message error";
+
+                tableBody.replaceChildren();
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 8;
+                cell.textContent = "Unable to load complaints.";
+
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+
+            }
+
+        }
+
+        loadComplaints();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+complaint_id,complaint_text,category,priority,department,sentiment,train_number,train_name,station,coach_number,complaint_date
+C1501,The toilet floor in the railway coach is covered with dirt and needs cleaning.,Cleanliness,Low,Housekeeping,Negative,22435,Varanasi Vande Bharat Express,New Delhi,C2,2025-05-20
+C1502,The washroom has an unpleasant smell and has clearly not been cleaned.,Cleanliness,Low,Housekeeping,Negative,12633,Kanyakumari Express,Tirunelveli Junction,S4,2026-09-28
+C1503,Garbage is scattered near the seats in our compartment.,Cleanliness,Medium,Housekeeping,Negative,12801,Purushottam Express,Kanpur Central,Not Applicable,2026-03-29
+C1504,The dustbin in the coach is overflowing with waste.,Cleanliness,Low,Housekeeping,Negative,12011,Kalka Shatabdi Express,Kalka,Not Applicable,2026-03-14
+C1505,The windows inside the compartment are covered with dust and stains.,Cleanliness,Medium,Housekeeping,Negative,12839,Howrah Chennai Mail,Visakhapatnam Junction,Not Applicable,2025-07-12
+C1506,The passenger seating area is dirty and needs proper cleaning.,Cleanliness,Medium,Housekeeping,Negative,12433,Chennai Rajdhani Express,Vijayawada Junction,B6,2025-03-19
+C1507,The floor near the entrance of the coach is sticky and unhygienic.,Cleanliness,Medium,Housekeeping,Negative,12345,Saraighat Express,Malda Town,S1,2026-10-27
+C1508,The washbasin area is covered with dirt and leftover waste.,Cleanliness,Medium,Housekeeping,Negative,12637,Pandian Express,Chennai Egmore,Not Applicable,2025-09-10
+C1509,The toilet walls have stains and are in an unhygienic condition.,Cleanliness,High,Housekeeping,Negative,20901,Mumbai Gandhinagar Vande Bharat Express,Mumbai Central,C7,2025-10-22
+C1510,The mirror inside the washroom is covered with dirt.,Cleanliness,Medium,Housekeeping,Negative,12953,August Kranti Rajdhani Express,Surat,Not Applicable,2026-08-04
+C1511,The coach has not been cleaned properly before the journey.,Cleanliness,Medium,Housekeeping,Negative,12303,Poorva Express,Howrah Junction,S5,2025-03-10
+C1512,Food wrappers and plastic waste are scattered under the seats.,Cleanliness,Low,Housekeeping,Negative,12703,Falaknuma Express,Vijayawada Junction,S1,2025-12-20
+C1513,The floor of the compartment has accumulated dust and mud.,Cleanliness,Medium,Housekeeping,Negative,12601,Chennai Mangaluru Mail,Kozhikode,S3,2026-06-29
+C1514,The toilet smells very bad because it has not been cleaned.,Cleanliness,High,Housekeeping,Negative,12015,Ajmer Shatabdi Express,Ajmer Junction,C7,2025-11-05
+C1515,The dustbin near the coach entrance is full and waste is lying around it.,Cleanliness,Low,Housekeeping,Negative,12727,Godavari Express,Rajahmundry,Not Applicable,2026-07-10
+C1516,The berth and surrounding area are covered with dust.,Cleanliness,Low,Housekeeping,Negative,12002,Bhopal Shatabdi Express,Agra Cantt,Not Applicable,2025-11-13
+C1517,The washroom door and nearby surfaces are dirty and stained.,Cleanliness,High,Housekeeping,Negative,12431,Trivandrum Rajdhani Express,Hazrat Nizamuddin,B3,2025-02-22
+C1518,The passage between the seats has rubbish scattered across it.,Cleanliness,Medium,Housekeeping,Negative,20901,Mumbai Gandhinagar Vande Bharat Express,Surat,Not Applicable,2025-11-29
+C1519,The coach floor is dirty and needs immediate housekeeping attention.,Cleanliness,Low,Housekeeping,Negative,12951,Mumbai Rajdhani Express,Kota Junction,A2,2026-07-04
+C1520,The toilet seat is visibly dirty and has not been sanitised.,Cleanliness,Medium,Housekeeping,Negative,22435,Varanasi Vande Bharat Express,New Delhi,Not Applicable,2026-09-16
+C1521,The waiting room floor at the station is covered with litter.,Cleanliness,Low,Housekeeping,Negative,12953,August Kranti Rajdhani Express,Vadodara Junction,A1,2025-11-12
+C1522,Garbage has been left unattended on the railway platform.,Cleanliness,High,Housekeeping,Negative,12703,Falaknuma Express,Vijayawada Junction,S6,2026-03-05
+C1523,The station waiting area has dirty floors and overflowing dustbins.,Cleanliness,Medium,Housekeeping,Negative,12621,Tamil Nadu Express,Bhopal Junction,S6,2025-09-24
+C1524,The platform seating area is covered with dust and waste.,Cleanliness,Low,Housekeeping,Negative,12633,Kanyakumari Express,Tiruchirappalli Junction,S7,2025-05-06
+C1525,The station corridor has not been cleaned properly.,Cleanliness,Medium,Housekeeping,Negative,12621,Tamil Nadu Express,Vijayawada Junction,S9,2026-07-11
+C1526,The public toilet at the station is dirty and has a foul smell.,Cleanliness,Low,Housekeeping,Negative,12933,Karnavati Express,Mumbai Central,C8,2025-08-26
+C1527,The platform near the food stalls is littered with plastic cups and wrappers.,Cleanliness,Low,Housekeeping,Negative,12433,Chennai Rajdhani Express,Nagpur Junction,B5,2025-09-23
+C1528,The station waiting hall has accumulated dust and rubbish.,Cleanliness,Medium,Housekeeping,Negative,12002,Bhopal Shatabdi Express,New Delhi,Not Applicable,2026-11-05
+C1529,The washroom at the railway station needs proper cleaning.,Cleanliness,Low,Housekeeping,Negative,12123,Deccan Queen,Dadar,Not Applicable,2025-01-06
+C1530,Waste is scattered around the dustbins on the platform.,Cleanliness,Medium,Housekeeping,Negative,12433,Chennai Rajdhani Express,Bhopal Junction,B3,2025-08-09
+C1531,The coach windows have dirty marks that obstruct visibility.,Cleanliness,Medium,Housekeeping,Negative,12433,Chennai Rajdhani Express,Vijayawada Junction,B5,2025-10-04
+C1532,The floor beneath the berths is full of dust and discarded wrappers.,Cleanliness,Low,Housekeeping,Negative,12621,Tamil Nadu Express,Nagpur Junction,S6,2025-07-09
+C1533,The blanket provided in the coach has visible dirt stains.,Cleanliness,Low,Housekeeping,Negative,12007,Mysuru Shatabdi Express,KSR Bengaluru City Junction,Not Applicable,2025-01-07
+C1534,The bedsheet supplied to passengers appears dirty and unwashed.,Cleanliness,Medium,Housekeeping,Negative,12759,Charminar Express,MGR Chennai Central,Not Applicable,2025-05-07
+C1535,The pillow cover has stains and needs to be replaced with a clean one.,Cleanliness,Low,Housekeeping,Negative,12621,Tamil Nadu Express,Jhansi Junction,S8,2025-09-24
+C1536,Cobwebs and dust have accumulated in the corners of the compartment.,Cleanliness,Medium,Housekeeping,Negative,12727,Godavari Express,Rajahmundry,S2,2026-01-02
+C1537,The coach ceiling and fans are covered with layers of dust.,Cleanliness,Low,Housekeeping,Negative,12017,Dehradun Shatabdi Express,New Delhi,Not Applicable,2025-02-28
+C1538,The area around the toilet entrance is dirty and smells unpleasant.,Cleanliness,Medium,Housekeeping,Negative,12431,Trivandrum Rajdhani Express,Thiruvananthapuram Central,A1,2025-01-15
+C1539,The urinal area has not been cleaned and has a strong foul smell.,Cleanliness,Medium,Housekeeping,Negative,12615,Grand Trunk Express,Bhopal Junction,B1,2026-02-09
+C1540,The washroom floor is covered with stains and accumulated dirt.,Cleanliness,Medium,Housekeeping,Negative,12759,Charminar Express,Warangal,Not Applicable,2025-04-28
+C1541,The compartment has leftover food waste and an unpleasant smell.,Cleanliness,Medium,Housekeeping,Negative,12625,Kerala Express,Nagpur Junction,S2,2026-09-17
+C1542,The cleaning staff have not removed the rubbish from the coach.,Cleanliness,Medium,Housekeeping,Negative,12703,Falaknuma Express,Secunderabad Junction,Not Applicable,2026-04-13
+C1543,The dustbin has not been emptied and waste is spilling onto the floor.,Cleanliness,Medium,Housekeeping,Negative,12701,Hussainsagar Express,Secunderabad Junction,Not Applicable,2026-08-22
+C1544,The train compartment is dusty and requires proper housekeeping.,Cleanliness,Medium,Housekeeping,Negative,12759,Charminar Express,Hyderabad Deccan,A1,2026-03-27
+C1545,The station staircase has litter and dirt scattered across the steps.,Cleanliness,Medium,Housekeeping,Negative,12633,Kanyakumari Express,Kanyakumari,S8,2025-10-09
+C1546,The platform waiting area has not been swept and cleaned.,Cleanliness,Low,Housekeeping,Negative,12633,Kanyakumari Express,Madurai Junction,B3,2025-12-19
+C1547,The toilet basin is stained and covered with dirt.,Cleanliness,Medium,Housekeeping,Negative,12029,Swarna Shatabdi Express,Jalandhar City,E1,2025-06-18
+C1548,"The coach passage is dirty, with paper and plastic waste lying around.",Cleanliness,Medium,Housekeeping,Negative,12343,Darjeeling Mail,New Jalpaiguri,S9,2026-04-16
+C1549,The washroom surfaces are unhygienic and need thorough cleaning.,Cleanliness,Low,Housekeeping,Negative,12639,Brindavan Express,Katpadi Junction,C1,2025-12-27
+C1550,The passenger compartment has accumulated dirt and needs immediate cleaning.,Cleanliness,Medium,Housekeeping,Negative,12657,Chennai Bengaluru Mail,KSR Bengaluru City Junction,Not Applicable,2025-09-28
